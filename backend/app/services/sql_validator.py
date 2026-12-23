@@ -1,35 +1,44 @@
 import re
 
+# Read left to right, so a quote inside a comment, or the other way round, cannot hide code.
+_TOKENS = re.compile(r"""'(?:[^']|'')*'|"(?:[^"]|"")*"|--|/\*""")
+
+_BLOCKED = re.compile(
+    r"\b(DROP|DELETE|UPDATE|INSERT|ALTER|TRUNCATE|EXEC|CREATE|GRANT|REVOKE|COPY|INTO|CALL|DO"
+    r"|MERGE|VACUUM|SET|LOCK|set_config|pg_\w+|dblink\w*|lo_\w+)\b",
+    re.IGNORECASE,
+)
+
+
 def is_safe_query(sql: str) -> bool:
     """
-    Validates the SQL query to ensure it is a safe SELECT statement.
-    Rules:
-    - Must start with SELECT
-    - Block semicolons to avoid multi-queries
-    - Block keywords: DROP, DELETE, UPDATE, INSERT, ALTER, TRUNCATE, EXEC
-    """
-    sql_clean = sql.strip()
-    if not sql_clean:
-        return False
-        
-    # Check if it starts with SELECT
-    if not re.match(r'(?i)^\s*SELECT', sql_clean):
-        return False
-        
-    # Block semicolons to prevent multi-statements
-    if ';' in sql_clean and not sql_clean.endswith(';'):
-        # Allow trailing semicolon, but not one in the middle
-        parts = [p.strip() for p in sql_clean.split(';') if p.strip()]
-        if len(parts) > 1:
-            return False
+    True only for a single SELECT that does not write, change settings or call server functions.
 
-    # Block destructive keywords
-    blocked_keywords = ['DROP', 'DELETE', 'UPDATE', 'INSERT', 'ALTER', 'TRUNCATE', 'EXEC']
-    pattern = r'\b(' + '|'.join(blocked_keywords) + r')\b'
-    if re.search(pattern, sql_clean, re.IGNORECASE):
+    This is a first line of defence. The query also runs in a read-only transaction.
+    """
+    sql_clean = sql.strip().removesuffix(";")
+
+    # Backslash escapes would let a string end somewhere this check does not expect.
+    if "\\" in sql_clean or not re.match(r"(?i)SELECT\b", sql_clean):
         return False
-        
-    return True
+
+    comments = []
+
+    def mask(match):
+        token = match.group()
+        if token.startswith("'"):
+            return "''"
+        if token.startswith('"'):
+            return token.replace("'", "")
+        comments.append(token)
+        return token
+
+    code = _TOKENS.sub(mask, sql_clean)
+    code_without_strings = code.replace("''", " ")
+    if comments or ";" in code_without_strings or "$" in code_without_strings:
+        return False
+
+    return not _BLOCKED.search(code_without_strings)
 
 def inject_limit(sql: str, limit: int = 100) -> str:
     """

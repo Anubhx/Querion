@@ -8,8 +8,9 @@ def execute_query(db: Session, sql: str) -> List[Dict[str, Any]]:
     Includes a statement timeout.
     """
     try:
-        # Set timeout to 5 seconds
-        db.execute(text("SET statement_timeout = 5000;"))
+        # The database itself refuses writes, whatever the text check let through.
+        db.execute(text("SET TRANSACTION READ ONLY"))
+        db.execute(text("SET LOCAL statement_timeout = 5000"))
         result = db.execute(text(sql))
         
         # Determine column names
