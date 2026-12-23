@@ -26,3 +26,17 @@ export async function runQuery(question: string): Promise<QueryResponse> {
 
   return res.json();
 }
+
+export interface Summary {
+  customers: number;
+  orders: number;
+  revenue: number;
+  average_order: number;
+  monthly: { month: string; revenue: number }[];
+}
+
+export async function getSummary(): Promise<Summary> {
+  const res = await fetch(`${API_BASE}/summary`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}

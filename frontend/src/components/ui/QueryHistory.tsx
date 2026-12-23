@@ -1,9 +1,18 @@
 'use client';
 
-interface HistoryEntry {
+export interface HistoryEntry {
   question: string;
-  time: string;
+  /** When it ran, in milliseconds. Entries saved by older versions have none. */
+  at?: number;
   rowCount: number | null;
+}
+
+export function timeAgo(at: number) {
+  const minutes = Math.floor((Date.now() - at) / 60000);
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)}h ago`;
+  return new Date(at).toLocaleDateString();
 }
 
 interface QueryHistoryProps {
@@ -35,14 +44,14 @@ export function QueryHistory({ entries, onRerun }: QueryHistoryProps) {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-[20px] font-bold text-text-main">Query History</h1>
-          <p className="text-[13px] text-text-3 mt-0.5">{entries.length} queries in this session</p>
+          <p className="text-[13px] text-text-3 mt-0.5">{entries.length} {entries.length === 1 ? 'query' : 'queries'} saved in this browser</p>
         </div>
         <div className="flex items-center gap-2 text-[12px] text-muted bg-surface border border-border-subtle rounded-[8px] px-3 py-1.5">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
             <circle cx="6.5" cy="6.5" r="4.5" stroke="#94A3B8" strokeWidth="1.3" />
             <path d="M6.5 4v2.5l1.5 1.5" stroke="#94A3B8" strokeWidth="1.3" strokeLinecap="round" />
           </svg>
-          Session history
+          This browser
         </div>
       </div>
 
@@ -66,7 +75,7 @@ export function QueryHistory({ entries, onRerun }: QueryHistoryProps) {
                   {entry.question}
                 </div>
                 <div className="flex items-center gap-3 mt-1.5 text-[11px] text-muted">
-                  <span>{entry.time}</span>
+                  {entry.at && <span>{timeAgo(entry.at)}</span>}
                   {entry.rowCount !== null && (
                     <>
                       <span className="w-[3px] h-[3px] rounded-full bg-border-subtle inline-block" />

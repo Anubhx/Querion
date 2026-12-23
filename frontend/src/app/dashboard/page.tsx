@@ -7,53 +7,17 @@ import { MetricCard } from '@/components/ui/MetricCard';
 import { ResultCard } from '@/components/ui/ResultCard';
 import { DataTable } from '@/components/ui/DataTable';
 import { ChartViewer } from '@/components/ui/ChartViewer';
-import { InsightStrip } from '@/components/ui/InsightStrip';
 import { SQLBlock } from '@/components/ui/SQLBlock';
-import { QueryHistory } from '@/components/ui/QueryHistory';
+import { QueryHistory, HistoryEntry } from '@/components/ui/QueryHistory';
 import { SavedReports } from '@/components/ui/SavedReports';
 import { ScheduledQueries } from '@/components/ui/ScheduledQueries';
+import { Overview } from '@/components/ui/Overview';
 import { runQuery, QueryResponse } from '@/lib/api';
-
-// ─── Static data ─────────────────────────────────────────────────────────────
-const METRICS = [
-  { label: 'Total Revenue', value: '$2.4M', delta: '18.2%', deltaType: 'up' as const, deltaLabel: 'vs last month' },
-  { label: 'Active Orders', value: '8,341', delta: '4.5%', deltaType: 'up' as const, deltaLabel: 'vs last month' },
-  { label: 'Avg. Order Value', value: '$287', delta: '2.1%', deltaType: 'down' as const, deltaLabel: 'vs last month' },
-  { label: 'Customer Churn', value: '3.2%', delta: 'improved 0.4%', deltaType: 'up' as const },
-];
-
-const REVENUE_CHART_DATA = [
-  { month: 'Apr', revenue: 180000 }, { month: 'May', revenue: 210000 },
-  { month: 'Jun', revenue: 195000 }, { month: 'Jul', revenue: 230000 },
-  { month: 'Aug', revenue: 260000 }, { month: 'Sep', revenue: 290000 },
-  { month: 'Oct', revenue: 275000 }, { month: 'Nov', revenue: 310000 },
-  { month: 'Dec', revenue: 340000 }, { month: 'Jan', revenue: 355000 },
-  { month: 'Feb', revenue: 370000 }, { month: 'Mar', revenue: 400000 },
-];
-
-const TAG_STYLES: Record<string, string> = {
-  teal:   'bg-[#F0FDFA] text-[#0F766E]',
-  blue:   'bg-[#EFF6FF] text-[#1D4ED8]',
-  gray:   'bg-app-bg text-slate border border-border-subtle',
-  violet: 'bg-[#F5F3FF] text-[#6D28D9]',
-};
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type PageState = 'idle' | 'loading' | 'success' | 'error';
 type ResultTab = 'Table' | 'Chart' | 'Raw JSON';
 
-interface HistoryEntry {
-  question: string;
-  time: string;
-  rowCount: number | null;
-}
-
-interface RecentQuery {
-  q: string;
-  time: string;
-  tag: string;
-  tagColor: string;
-}
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 function deriveColumns(data: Record<string, string | number>[]) {
@@ -77,13 +41,6 @@ function deriveChartInfo(
   return { chartData: data, xKey: labelKey, yKey: valueKey };
 }
 
-const INITIAL_RECENT: RecentQuery[] = [
-  { q: 'Show all customers', time: '2m ago', tag: '3 rows', tagColor: 'teal' },
-  { q: 'What is the total order amount?', time: '5m ago', tag: 'chart', tagColor: 'blue' },
-  { q: 'Show orders from New York customers', time: '12m ago', tag: '2 rows', tagColor: 'gray' },
-  { q: 'Top customers by total spending', time: '1h ago', tag: 'chart', tagColor: 'violet' },
-];
-
 // ─── Root page ────────────────────────────────────────────────────────────────
 export default function Page() {
   const { activeView, setActiveView } = useNav();
@@ -93,7 +50,6 @@ export default function Page() {
   const [result, setResult] = useState<QueryResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [activeTab, setActiveTab] = useState<ResultTab>('Table');
-  const [recentQueries, setRecentQueries] = useState<RecentQuery[]>(INITIAL_RECENT);
   const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([]);
   const [isHistoryLoaded, setIsHistoryLoaded] = useState(false);
 
@@ -135,19 +91,8 @@ export default function Page() {
       setResult(data);
       setPageState('success');
 
-      const tag = data.data.length > 0
-        ? `${data.data.length} row${data.data.length !== 1 ? 's' : ''}`
-        : 'empty';
-
-      // Prepend to sidebar recent list
-      setRecentQueries(prev => [
-        { q: question, time: 'Just now', tag, tagColor: 'teal' },
-        ...prev.slice(0, 3),
-      ]);
-
-      // Prepend to full history
       setHistoryEntries(prev => [
-        { question, time: 'Just now', rowCount: data.data.length },
+        { question, at: Date.now(), rowCount: data.data.length },
         ...prev,
       ]);
     } catch (err) {
@@ -192,85 +137,7 @@ export default function Page() {
       {/* Ask Bar */}
       <AskBar onSubmit={handleQuery} isLoading={pageState === 'loading'} />
 
-      {/* Metrics */}
-      <div className="grid grid-cols-4 gap-3">
-        {METRICS.map((m, i) => <MetricCard key={i} {...m} />)}
-      </div>
-
-      {/* Chart + Recent Queries */}
-      <div className="grid gap-4" style={{ gridTemplateColumns: '1fr 380px' }}>
-
-        <div className="bg-surface border border-border-subtle rounded-[12px] shadow-[0_1px_3px_rgba(0,0,0,.06)] p-5">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <div className="text-[13px] font-semibold text-text-main">Revenue over time</div>
-              <div className="text-[12px] text-muted mt-0.5">Monthly · Apr 2024 – Mar 2025</div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1.5 text-[11px] text-text-3">
-                <span className="w-2.5 h-[3px] bg-teal rounded-full inline-block" />Actual
-              </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-text-3">
-                <span className="w-2.5 h-[3px] bg-violet rounded-full inline-block" />AI Forecast
-              </div>
-            </div>
-          </div>
-          <ChartViewer type="area" data={REVENUE_CHART_DATA} xKey="month" yKey="revenue" />
-        </div>
-
-        {/* Recent Queries panel */}
-        <div className="bg-surface border border-border-subtle rounded-[12px] shadow-[0_1px_3px_rgba(0,0,0,.06)] overflow-hidden">
-          <div className="p-4 pb-0">
-            <div className="flex items-center justify-between">
-              <div className="text-[13px] font-semibold text-text-main">Recent queries</div>
-              <button
-                onClick={() => setActiveView('history')}
-                className="text-[11px] text-text-3 hover:text-primary bg-transparent border-none cursor-pointer font-medium transition-colors"
-              >
-                View all →
-              </button>
-            </div>
-          </div>
-          <div className="flex border-b border-border-subtle px-4">
-            {['Mine', 'Team', 'Saved'].map((t, i) => (
-              <div key={t} className={`text-[13px] font-medium py-2.5 px-4 border-b-2 -mb-px cursor-pointer transition-colors ${i === 0 ? 'text-primary border-primary' : 'text-text-3 border-transparent hover:text-text-2'}`}>
-                {t}
-              </div>
-            ))}
-          </div>
-          <div className="p-3 flex flex-col gap-1.5">
-            {recentQueries.map((q, i) => (
-              <div
-                key={i}
-                onClick={() => handleQuery(q.q)}
-                className="p-2.5 px-3 border border-border-subtle rounded-[8px] bg-surface cursor-pointer hover:border-primary hover:bg-blue-50/30 transition-all group"
-              >
-                <div className="text-[13px] font-medium text-text-main mb-1 truncate group-hover:text-primary transition-colors">{q.q}</div>
-                <div className="flex items-center gap-2 text-[11px] text-muted">
-                  <span>{q.time}</span>
-                  <span className={`text-[10px] font-medium px-1.5 py-[2px] rounded-[10px] ${TAG_STYLES[q.tagColor]}`}>{q.tag}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* AI Insight */}
-      {pageState === 'success' && result?.explanation ? (
-        <InsightStrip text={result.explanation} />
-      ) : pageState !== 'success' && (
-        <InsightStrip
-          text={
-            <>
-              <strong className="font-semibold not-italic text-primary">Revenue is up 18.2% month-over-month,</strong>{' '}
-              primarily driven by Electronics (+34%) and Home &amp; Garden (+22%). Your top-performing region is South-East.
-              Consider investigating the 2.1% decline in Avg. Order Value —{' '}
-              <strong className="font-semibold not-italic text-primary">bundle offers</strong> may help reverse this trend.
-            </>
-          }
-        />
-      )}
+      <Overview history={historyEntries} onRerun={handleQuery} onViewAll={() => setActiveView('history')} />
 
       {/* Results area */}
       {pageState === 'idle' && <IdleResultCard />}

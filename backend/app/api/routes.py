@@ -1,3 +1,4 @@
+import logging
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from ..db.database import get_db
@@ -5,9 +6,18 @@ from ..schemas.query_schema import QueryRequest, QueryResponse
 from ..services.llm_service import LLMUnavailable, generate_sql
 from ..services.sql_validator import is_safe_query, inject_limit
 from ..services.query_service import execute_query
+from ..services.summary_service import get_summary
 from ..utils.formatter import format_response
 
 router = APIRouter()
+
+@router.get("/summary")
+def handle_summary(db: Session = Depends(get_db)):
+    try:
+        return get_summary(db)
+    except Exception:
+        logging.exception("Summary query failed")
+        raise HTTPException(status_code=500, detail="Could not read the database.")
 
 @router.post("/query", response_model=QueryResponse)
 def handle_query(request: QueryRequest, db: Session = Depends(get_db)):
