@@ -27,18 +27,17 @@ def is_safe_query(sql: str) -> bool:
     def mask(match):
         token = match.group()
         if token.startswith("'"):
-            return "''"
+            return " "
         if token.startswith('"'):
             return token.replace("'", "")
         comments.append(token)
         return token
 
     code = _TOKENS.sub(mask, sql_clean)
-    code_without_strings = code.replace("''", " ")
-    if comments or ";" in code_without_strings or "$" in code_without_strings:
+    if comments or ";" in code or "$" in code:
         return False
 
-    return not _BLOCKED.search(code_without_strings)
+    return not _BLOCKED.search(code)
 
 def inject_limit(sql: str, limit: int = 100) -> str:
     """

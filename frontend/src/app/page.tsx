@@ -1,19 +1,21 @@
-import { Outfit } from 'next/font/google';
+import { JetBrains_Mono, Playfair_Display, Source_Sans_3 } from 'next/font/google';
 import { MotionConfig } from '@/components/landing/MotionRoot';
-import { TopContrastHeader } from '@/components/landing/TopContrastHeader';
-import { HeroStage } from '@/components/landing/HeroStage';
+import { Navbar } from '@/components/landing/Navbar';
+import { Hero } from '@/components/landing/Hero';
 import { ResultsSection } from '@/components/landing/ResultsSection';
 import { ServicesAndProcess } from '@/components/landing/ServicesAndProcess';
 import { FaqAndAuditSection } from '@/components/landing/FaqAndAuditSection';
 
-const outfit = Outfit({ subsets: ['latin'], weight: ['300', '600'], variable: '--font-outfit' });
+const playfair = Playfair_Display({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-playfair' });
+const source = Source_Sans_3({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-source' });
+const jetbrains = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-jetbrains' });
 
 export default function LandingPage() {
   return (
     <MotionConfig>
-      <main className={`${outfit.variable} overflow-x-clip`}>
-        <TopContrastHeader />
-        <HeroStage />
+      <main className={`${playfair.variable} ${source.variable} ${jetbrains.variable} overflow-x-clip bg-paper font-[family-name:var(--font-source)] text-ink`}>
+        <Navbar />
+        <Hero />
         <ResultsSection />
         <ServicesAndProcess />
         <FaqAndAuditSection />

@@ -1,10 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Minus, Plus } from 'lucide-react';
-import { primaryButton } from './cta';
+import { StartButton } from './StartButton';
 
 const QUESTIONS = [
   ['Which database does it answer about?', 'PostgreSQL. This hosted version knows one sample schema, a shop with customers and orders. To use your own, run it yourself and change the schema it is given.'],
@@ -19,12 +18,12 @@ export function FaqAndAuditSection() {
 
   return (
     <>
-      <section id="faq" aria-labelledby="faq-title" className="bg-white px-5 py-24 text-[#0B0D12] sm:px-8">
+      <section id="faq" aria-labelledby="faq-title" className="border-t border-line bg-band px-5 py-20 sm:px-8">
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.6fr]">
-          <h2 id="faq-title" className="font-display text-[clamp(2rem,4.5vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.02em]">Questions</h2>
-          <ul className="border-b border-[#D9DEEA]">
+          <h2 id="faq-title" className="font-display text-[clamp(1.9rem,3.8vw,2.75rem)] font-semibold leading-[1.15] tracking-tight">Questions</h2>
+          <ul className="border-b border-line-strong">
             {QUESTIONS.map(([q, a], i) => (
-              <li key={q} className="border-t border-[#D9DEEA]">
+              <li key={q} className="border-t border-line-strong">
                 <h3>
                   <button
                     type="button"
@@ -40,7 +39,7 @@ export function FaqAndAuditSection() {
                 <AnimatePresence initial={false}>
                   {open === i && (
                     <motion.div id={`answer-${i}`} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                      <p className="max-w-[60ch] pb-5 leading-relaxed text-[#3A4156]">{a}</p>
+                      <p className="max-w-[60ch] pb-5 leading-relaxed text-soft">{a}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -50,17 +49,17 @@ export function FaqAndAuditSection() {
         </div>
       </section>
 
-      <section aria-labelledby="start-title" className="bg-[#040714] px-5 py-28 text-center text-white sm:px-8">
-        <h2 id="start-title" className="mx-auto max-w-[16ch] font-display text-[clamp(2.25rem,6vw,5rem)] font-semibold leading-[1.02] tracking-[-0.03em]">
+      <section aria-labelledby="start-title" className="px-5 py-24 text-center sm:px-8">
+        <h2 id="start-title" className="font-display text-[clamp(1.9rem,3.8vw,2.75rem)] font-semibold leading-[1.15] tracking-tight">
           Ask it something
         </h2>
-        <p className="mx-auto mt-4 max-w-md text-white/70">Make an account and try a question on the sample data.</p>
-        <Link href="/sign-up" className={`${primaryButton} mt-8`}>Get started free</Link>
+        <p className="mx-auto mt-4 max-w-md text-soft">Make an account and try a question on the sample data.</p>
+        <StartButton className="mt-8" />
       </section>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#040714] px-5 py-8 text-[13px] text-white/60 sm:px-8">
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-8 text-sm text-soft sm:px-8">
         <p>Querion. Built with Next.js, FastAPI and Groq.</p>
-        <a href="https://github.com/Anubhx/Querion" className="rounded underline underline-offset-4 hover:text-white">Source on GitHub</a>
+        <a href="https://github.com/Anubhx/Querion" className="rounded underline underline-offset-4 hover:text-ink">Source on GitHub</a>
       </footer>
     </>
   );

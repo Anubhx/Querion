@@ -6,10 +6,9 @@ import { useAuth, UserButton } from '@clerk/nextjs';
 import { Menu, X } from 'lucide-react';
 import { Mark } from './Mark';
 
-const LEFT = [['#features', 'Features'], ['#how', 'How it works']];
-const RIGHT = [['#try', 'Try it'], ['#safety', 'Safety'], ['#faq', 'FAQ']];
-const link = 'rounded text-[14px] text-white/80 transition-colors hover:text-white';
-const pill = 'inline-flex min-h-10 items-center rounded-lg bg-[#0F3BFF] px-4 text-[14px] font-semibold text-white hover:bg-[#2553FF]';
+const LINKS = [['#features', 'Features'], ['#how', 'How it works'], ['#safety', 'Safety'], ['#faq', 'FAQ']];
+const link = 'rounded text-[15px] text-soft transition-colors hover:text-ink';
+const pill = 'inline-flex min-h-10 items-center rounded-md bg-cobalt px-4 text-[15px] font-medium text-white transition hover:bg-cobalt-h';
 
 export function Navbar() {
   const { isSignedIn } = useAuth();
@@ -23,16 +22,15 @@ export function Navbar() {
   }, [open]);
 
   return (
-    <nav aria-label="Main" className="relative z-30 px-5 py-4 sm:px-8">
-      <div className="flex items-center gap-8">
-        <Link href="/" className="flex items-center gap-2 font-semibold text-white">
+    <nav aria-label="Main" className="fixed inset-x-0 top-0 z-40 border-b border-line bg-paper/90 px-5 py-3 backdrop-blur-md sm:px-8">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-6">
+        <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
           <Mark className="size-5" /> Querion
         </Link>
-        <div className="hidden gap-7 lg:flex">
-          {LEFT.map(([href, label]) => <a key={href} href={href} className={link}>{label}</a>)}
+        <div className="hidden gap-8 lg:flex">
+          {LINKS.map(([href, label]) => <a key={href} href={href} className={link}>{label}</a>)}
         </div>
-        <div className="ml-auto hidden items-center gap-7 lg:flex">
-          {RIGHT.map(([href, label]) => <a key={href} href={href} className={link}>{label}</a>)}
+        <div className="hidden items-center gap-6 lg:flex">
           {isSignedIn ? (
             <>
               <Link href="/dashboard" className={pill}>Dashboard</Link>
@@ -51,15 +49,15 @@ export function Navbar() {
           aria-controls="menu"
           aria-label={open ? 'Close menu' : 'Open menu'}
           onClick={() => setOpen(!open)}
-          className="ml-auto flex size-11 items-center justify-center rounded-lg text-white lg:hidden"
+          className="flex size-11 items-center justify-center rounded-md lg:hidden"
         >
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
       </div>
       {open && (
-        <div id="menu" className="absolute inset-x-3 top-full flex flex-col rounded-xl border border-white/10 bg-[#091128] p-3 lg:hidden">
-          {[...LEFT, ...RIGHT, isSignedIn ? ['/dashboard', 'Dashboard'] : ['/sign-in', 'Sign in']].map(([href, label]) => (
-            <a key={href} href={href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-white/85 hover:bg-white/5">
+        <div id="menu" className="absolute inset-x-3 top-full flex flex-col card rounded-xl p-3 lg:hidden">
+          {[...LINKS, isSignedIn ? ['/dashboard', 'Dashboard'] : ['/sign-in', 'Sign in']].map(([href, label]) => (
+            <a key={href} href={href} onClick={() => setOpen(false)} className="rounded-md px-3 py-3 hover:bg-band">
               {label}
             </a>
           ))}

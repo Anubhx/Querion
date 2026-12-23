@@ -20,7 +20,18 @@
   
   --font-sans: var(--font-inter), sans-serif;
   --font-mono: var(--font-ibm-plex-mono), monospace;
-  --font-display: var(--font-outfit), var(--font-inter), sans-serif;
+  --font-display: var(--font-playfair), Georgia, serif;
+  --font-code: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Landing page */
+  --color-paper: #FAFAF8;
+  --color-band: #F3F3EF;
+  --color-ink: #111111;
+  --color-soft: #555550;
+  --color-line: #E6E6E2;
+  --color-line-strong: #D4D4CE;
+  --color-cobalt: #1D4ED8;
+  --color-cobalt-h: #1E40AF;
 }
 
 body {
@@ -48,6 +59,14 @@ body {
 
 .animate-fade-in {
   animation: fade-in 0.18s ease-out both;
+}
+
+html { scroll-padding-top: 4.5rem; }
+
+.card {
+  background: #FFFFFF;
+  border: 1px solid var(--color-line);
+  box-shadow: 0 8px 30px rgba(17, 17, 17, 0.04);
 }
 
 @media (prefers-reduced-motion: no-preference) {
