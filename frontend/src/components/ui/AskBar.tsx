@@ -9,11 +9,8 @@ interface AskBarProps {
   placeholder?: string;
 }
 
-const DB_CHIPS = ['sales_db', 'marketing_db', 'inventory_db'];
-
 export function AskBar({ onSubmit, isLoading = false, compact = false, placeholder }: AskBarProps) {
   const [query, setQuery] = useState('');
-  const [activeDb, setActiveDb] = useState('sales_db');
   const [focused, setFocused] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -71,32 +68,15 @@ export function AskBar({ onSubmit, isLoading = false, compact = false, placehold
           onKeyDown={handleKeyDown}
           disabled={isLoading}
           placeholder={placeholder ?? (compact
-            ? 'Ask a follow-up… e.g. Show only Electronics category'
-            : 'Ask a question about your data… e.g. What are my top 10 products by revenue this quarter?'
+            ? 'Ask a follow-up… e.g. Only customers in Delhi'
+            : 'Ask a question about your data… e.g. What is the total order amount per city?'
           )}
           className={`w-full bg-transparent border-none outline-none resize-none leading-[1.5] text-text-main placeholder:text-muted disabled:opacity-50 ${compact ? 'text-[13px]' : 'text-[15px]'} font-sans`}
           style={{ fontFamily: 'var(--font-inter, Inter, sans-serif)' }}
         />
 
         {!compact && (
-          <div className="flex items-center justify-between mt-2.5 pt-2.5 border-t border-border-subtle">
-            {/* DB chips */}
-            <div className="flex items-center gap-1.5 flex-wrap">
-              {DB_CHIPS.map(db => (
-                <button
-                  key={db}
-                  onClick={() => setActiveDb(db)}
-                  className={`text-[11px] font-medium rounded-[20px] px-2.5 py-[3px] border transition-colors cursor-pointer ${
-                    activeDb === db
-                      ? 'bg-blue-50 text-primary border-blue-200'
-                      : 'bg-app-bg text-text-3 border-border-strong hover:border-primary/40'
-                  }`}
-                >
-                  {db}
-                </button>
-              ))}
-            </div>
-
+          <div className="flex items-center justify-end mt-2.5 pt-2.5 border-t border-border-subtle">
             {/* Run button */}
             <button
               onClick={handleSubmit}

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, ReactNode } from 'react';
 
-export type View = 'dashboard' | 'history' | 'reports' | 'scheduled';
+export type View = 'dashboard' | 'history';
 
 interface NavContextValue {
   activeView: View;

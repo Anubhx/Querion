@@ -9,8 +9,6 @@ import { DataTable } from '@/components/ui/DataTable';
 import { ChartViewer } from '@/components/ui/ChartViewer';
 import { SQLBlock } from '@/components/ui/SQLBlock';
 import { QueryHistory, HistoryEntry } from '@/components/ui/QueryHistory';
-import { SavedReports } from '@/components/ui/SavedReports';
-import { ScheduledQueries } from '@/components/ui/ScheduledQueries';
 import { Overview } from '@/components/ui/Overview';
 import { runQuery, QueryResponse } from '@/lib/api';
 
@@ -114,22 +112,6 @@ export default function Page() {
     );
   }
 
-  if (activeView === 'reports') {
-    return (
-      <div className="animate-fade-in">
-        <SavedReports />
-      </div>
-    );
-  }
-
-  if (activeView === 'scheduled') {
-    return (
-      <div className="animate-fade-in">
-        <ScheduledQueries />
-      </div>
-    );
-  }
-
   // ── Dashboard view ────────────────────────────────────────────────────────
   return (
     <div className="flex flex-col gap-5 animate-fade-in">
@@ -140,7 +122,7 @@ export default function Page() {
       <Overview history={historyEntries} onRerun={handleQuery} onViewAll={() => setActiveView('history')} />
 
       {/* Results area */}
-      {pageState === 'idle' && <IdleResultCard />}
+      {pageState === 'idle' && <IdleResultCard onAsk={handleQuery} />}
       {pageState === 'loading' && <ResultCard state="loading" />}
       {pageState === 'error' && <ResultCard state="error" errorMessage={errorMsg} />}
 
@@ -225,20 +207,9 @@ export default function Page() {
 }
 
 // ─── Idle result card ─────────────────────────────────────────────────────────
-function IdleResultCard() {
+function IdleResultCard({ onAsk }: { onAsk: (question: string) => void }) {
   return (
     <div className="bg-surface border border-border-subtle rounded-[12px] shadow-[0_1px_3px_rgba(0,0,0,.06)] overflow-hidden">
-      <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3">
-        <div className="flex">
-          {['Table', 'Chart', 'Raw JSON'].map((t, i) => (
-            <div key={t} className={`text-[13px] font-medium py-2 px-4 border-b-2 -mb-[1px] cursor-pointer transition-colors ${i === 0 ? 'text-primary border-primary' : 'text-text-3 border-transparent'}`}>
-              {t}
-            </div>
-          ))}
-        </div>
-        <span className="text-[11px] text-muted italic">Run a query to see results</span>
-      </div>
-
       <div className="flex flex-col items-center justify-center py-12 px-8 text-center gap-3">
         <div className="w-14 h-14 bg-gradient-to-br from-blue-50 to-[#F0FDF4] border border-blue-100 rounded-[14px] flex items-center justify-center mb-1">
           <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
@@ -256,14 +227,15 @@ function IdleResultCard() {
             { icon: '💰', text: 'Show all orders', sub: 'Browse orders table' },
             { icon: '📊', text: 'Top customers by spending', sub: 'Aggregate query' },
           ].map((s) => (
-            <div
+            <button
               key={s.text}
+              onClick={() => onAsk(s.text)}
               className="bg-surface border border-border-subtle rounded-[12px] p-3.5 text-left group cursor-pointer hover:border-primary hover:shadow-[0_2px_12px_rgba(37,99,235,.08)] transition-all"
             >
               <div className="w-7 h-7 rounded-[7px] bg-blue-50 flex items-center justify-center mb-2 text-base group-hover:bg-blue-100 transition-colors">{s.icon}</div>
               <div className="text-[12px] font-semibold text-text-main">{s.text}</div>
               <div className="text-[11px] text-muted mt-0.5">{s.sub}</div>
-            </div>
+            </button>
           ))}
         </div>
       </div>

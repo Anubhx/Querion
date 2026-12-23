@@ -38,14 +38,14 @@ export function Overview({ history, onRerun, onViewAll }: OverviewProps) {
           Could not load the database summary. You can still ask a question above.
         </div>
       ) : (
-        <div className="grid grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {metrics.map(([label, value]) => (
             <MetricCard key={label} label={label} value={format(value ?? 0)} loading={!summary} />
           ))}
         </div>
       )}
 
-      <div className="grid gap-4" style={{ gridTemplateColumns: '1fr 380px' }}>
+      <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <div className={`${panel} p-5`}>
           <div className="text-[13px] font-semibold text-text-main">Order value by month</div>
           <div className="text-[12px] text-muted mt-0.5 mb-4">From the orders table</div>
