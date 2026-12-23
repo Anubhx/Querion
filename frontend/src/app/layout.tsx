@@ -19,7 +19,9 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <ClerkProvider>
+    // Clerk production keys need a domain we own, so the live demo runs on development keys.
+    // This hides the "Development mode" label; the usage limits of a development app still apply.
+    <ClerkProvider appearance={{ options: { unsafe_disableDevelopmentModeWarnings: true } }}>
       <html lang="en">
         <body
           className={`${inter.variable} ${ibmPlexMono.variable} antialiased font-sans`}
