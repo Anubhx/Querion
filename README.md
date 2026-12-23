@@ -10,7 +10,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?style=flat-square&logo=fastapi)](https://fastapi.tiangolo.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Compatible-4169E1?style=flat-square&logo=postgresql)](https://www.postgresql.org/)
-[![Groq](https://img.shields.io/badge/LLM-Groq%20%2F%20Llama%203.3-FF4500?style=flat-square)](https://groq.com/)
+[![Groq](https://img.shields.io/badge/LLM-Groq%20%2F%20gpt--oss%20120b-FF4500?style=flat-square)](https://groq.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
 [Features](#-features) · [Screenshots](#-screenshots) · [Tech Stack](#-tech-stack) · [Getting Started](#-getting-started) · [API Reference](#-api-reference) · [Architecture](#-architecture)
@@ -54,7 +54,7 @@ Switch to Chart view to visualize your query results as a bar, area, or line cha
 
 | Feature | Description |
 |---|---|
-| 🧠 **Natural Language to SQL** | Powered by Groq's Llama 3.3 70B — converts any business question into a valid PostgreSQL query |
+| 🧠 **Natural Language to SQL** | Powered by gpt-oss 120B on Groq — converts any business question into a valid PostgreSQL query |
 | 🛡️ **SQL Safety Validator** | Blocks all non-SELECT queries (INSERT, DROP, DELETE, etc.) with automatic `LIMIT` injection |
 | 📊 **Multi-view Results** | Switch between Table, interactive Chart, and Raw JSON views for every query result |
 | 📥 **CSV Export** | One-click export of any query result to a CSV file |
@@ -84,7 +84,7 @@ Switch to Chart view to visualize your query results as a bar, area, or line cha
 | **FastAPI** | High-performance Python REST API |
 | **SQLAlchemy** | ORM and database session management |
 | **PostgreSQL** | Primary data store |
-| **Groq SDK** | LLM inference — Llama 3.3 70B Versatile |
+| **Groq SDK** | LLM inference — gpt-oss 120B |
 | **Pydantic** | Request/response schema validation |
 | **python-dotenv** | Environment variable management |
 
@@ -255,7 +255,7 @@ User types a question
         ▼
   [FastAPI Route]
         │
-        ├─► [LLM Service] ──► Groq Llama 3.3 70B
+        ├─► [LLM Service] ──► Groq gpt-oss 120B
         │       │  Returns raw SQL
         │       ▼
         ├─► [SQL Validator] ── Block non-SELECT, inject LIMIT

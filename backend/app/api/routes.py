@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from ..db.database import get_db
 from ..schemas.query_schema import QueryRequest, QueryResponse
-from ..services.llm_service import generate_sql
+from ..services.llm_service import LLMUnavailable, generate_sql
 from ..services.sql_validator import is_safe_query, inject_limit
 from ..services.query_service import execute_query
 from ..utils.formatter import format_response
@@ -12,9 +12,10 @@ router = APIRouter()
 @router.post("/query", response_model=QueryResponse)
 def handle_query(request: QueryRequest, db: Session = Depends(get_db)):
     # 1. NL -> SQL
-    raw_sql = generate_sql(request.question)
-    if not raw_sql:
-        raise HTTPException(status_code=400, detail="Failed to generate SQL from question.")
+    try:
+        raw_sql = generate_sql(request.question)
+    except LLMUnavailable as e:
+        raise HTTPException(status_code=503, detail=str(e))
         
     # 2. Validate SQL
     if not is_safe_query(raw_sql):

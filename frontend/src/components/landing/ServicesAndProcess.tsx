@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
 const FEATURES = [
-  ['Plain-English questions', 'Llama 3.3 70B, running on Groq, writes the PostgreSQL query for you.'],
+  ['Plain-English questions', 'gpt-oss 120B, running on Groq, writes the PostgreSQL query for you.'],
   ['The query stays visible', 'Every answer comes with the SQL that produced it, so you can check it.'],
   ['Table, chart or JSON', 'Switch views on the same result, or export it as a CSV file.'],
   ['History in your browser', 'Past questions are kept on your device, ready to run again.'],

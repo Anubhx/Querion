@@ -38,7 +38,7 @@ export function Hero() {
               <GitHubIcon /> Read the code
             </a>
           </div>
-          <p className="mt-6 text-sm text-soft">Built with Next.js, FastAPI, PostgreSQL and Llama 3.3 on Groq.</p>
+          <p className="mt-6 text-sm text-soft">Built with Next.js, FastAPI, PostgreSQL and gpt-oss 120B on Groq.</p>
         </div>
 
         <figure className="card m-0 overflow-hidden rounded-xl">
