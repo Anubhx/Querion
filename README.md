@@ -19,6 +19,12 @@
 
 ---
 
+## Launch video
+
+[![Querion launch video. Opens the portfolio page with the player.](docs/brag.jpg)](https://anubhx.runs-on.dev/#/works/querion)
+
+Watch it on [my portfolio](https://anubhx.runs-on.dev/#/works/querion) or download [docs/brag.mp4](docs/brag.mp4). About 20 seconds, with sound.
+
 ## ✨ What is Querion?
 
 Querion is a full-stack **AI data analyst platform** that bridges the gap between your PostgreSQL database and business users who don't know SQL. Simply type a question in plain English — Querion uses a large language model to generate the SQL, validates and executes it safely, and renders the results as interactive tables, charts, or raw JSON — all in real-time.
